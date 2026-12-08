@@ -72,7 +72,7 @@ namespace {
         try {
             const std::string& alt_dir =  
                 boost::filesystem::temp_directory_path().string() +
-                boost::filesystem::path::preferred_separator;
+                static_cast<char>(boost::filesystem::path::preferred_separator);
             return alt_dir;
         } catch (const std::exception& e) {
             // error when TMPDIR, TMP, TEMP, TEMPDIR with invalid value
@@ -80,10 +80,10 @@ namespace {
         }
     }
 
-    unsigned long memoryFromString(const std::string& s)
+    unsigned long long memoryFromString(const std::string& s)
     {
         if (s.empty()) return 0;
-        unsigned long n = std::stol(s);
+        unsigned long long n = std::stoull(s);
         char unit = s.back();
         if (unit == 'k' || unit == 'K') return n << 10;
         if (unit == 'm' || unit == 'M') return n << 20;
@@ -568,14 +568,14 @@ ArrasNode::calcResources()
         mNodeMemory = memoryFromString(mOptions.maxNodeMemory);
     }
 
-    unsigned long physicalMemory = HardwareFeatures::getMemoryInBytes();
+    unsigned long long physicalMemory = HardwareFeatures::getMemoryInBytes();
     if (mNodeMemory >= physicalMemory) {
         throw NodeError("Requested node memory of " + std::to_string(mNodeMemory) +
                         " bytes exceeds host physical memory of " + std::to_string(physicalMemory) + " bytes");
     }
 
     // physical memory remaining for use by computations
-    unsigned long availableMemory = physicalMemory - mNodeMemory;
+    unsigned long long availableMemory = physicalMemory - mNodeMemory;
     if (mOptions.memory.empty()) {
             // if computation memory not specified, allocate remaining physical memory
             mComputationsMemory = availableMemory;
@@ -613,8 +613,8 @@ ArrasNode::calcResources()
 
     arras4::impl::getPlatformInfo(mPlatformInfo);
 
-#ifndef __APPLE__
-    // don't allocate so much memory for malloc arenas
+#if !defined(__APPLE__) && !defined(_WIN32)
+    // don't allocate so much memory for malloc arenas (glibc)
     mallopt(M_ARENA_MAX, 2);
 #endif
 }
@@ -870,17 +870,17 @@ void ArrasNode::checkDisk()
         tmp.close();
 
         if (tmp.fail()) {
-            throw OperationError("Unable to write to a sample tmp file: " + tmpFile.native(),
+            throw OperationError("Unable to write to a sample tmp file: " + tmpFile.string(),
                                   HTTP_INTERNAL_SERVER_ERROR);
         }
 
         if (!boost::filesystem::remove(tmpFile)) {
-             throw OperationError("Unable to remove sample tmp file: " + tmpFile.native(),
+             throw OperationError("Unable to remove sample tmp file: " + tmpFile.string(),
                                   HTTP_INTERNAL_SERVER_ERROR);
         }
 
     } else {
-        throw OperationError("Unable to open a sample tmp file (" + tmpFile.native() + ") for writing",
+        throw OperationError("Unable to open a sample tmp file (" + tmpFile.string() + ") for writing",
                              HTTP_INTERNAL_SERVER_ERROR);
     }
 }

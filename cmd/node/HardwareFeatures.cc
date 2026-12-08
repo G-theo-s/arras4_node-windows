@@ -11,6 +11,8 @@
 #include <unistd.h>
 #ifdef __APPLE__
 #include <sys/sysctl.h>
+#elif defined(_WIN32)
+#include <intrin.h>
 #endif
 
 #include <boost/algorithm/string.hpp>
@@ -151,7 +153,7 @@ HardwareFeatures::getProcessorInfo(std::vector<ProcessorInfo>& aProcInfo,
 {
     aProcInfo.clear();
 
-#ifndef __APPLE__
+#if !defined(__APPLE__) && !defined(_WIN32)
     for (const auto& pMap : parseProcInfo(aProcInfoFile)) {
         ProcessorInfo info;
         HardwareFeatures::ProcessorFeatures::const_iterator it;
@@ -200,8 +202,19 @@ HardwareFeatures::getProcessorInfo(std::vector<ProcessorInfo>& aProcInfo,
     info.mModel = 0 ;
 
     static char name[64] = "";
+#if defined(_WIN32)
+    // no /proc/cpuinfo: the CPU brand string, from the processor itself
+    int regs[4];
+    __cpuid(regs, 0x80000000);
+    if (static_cast<unsigned>(regs[0]) >= 0x80000004) {
+        for (int i = 0; i < 3; ++i) {
+            __cpuid(reinterpret_cast<int*>(name + 16 * i), 0x80000002 + i);
+        }
+    }
+#else
     size_t len = sizeof(name);
     sysctlbyname("machdep.cpu.brand_string", name, &len, NULL, 0);
+#endif
 
     info.mModelName = name; 
 

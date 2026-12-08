@@ -7,6 +7,10 @@
 
 #include <cstring>
 #include <unistd.h>
+#if defined(_WIN32)
+#include <cstdio>
+#include <windows.h>
+#endif
 
 namespace arras4 {
 
@@ -31,6 +35,20 @@ forkNodeRouter(const api::UUID& aNodeId, unsigned short aInetSocket, unsigned sh
     std::string inetSocketOption = std::string("--inet=") + std::to_string(aInetSocket);
     std::string ipcSocketOption = std::string("--ipc=") + std::to_string(aIpcSocket);
 
+#if defined(_WIN32)
+    // no fork/exec: start the router as its own process, found on PATH like execvp would
+    std::string commandLine = executable + " " + nodeIdOption + " " + inetSocketOption + " " + ipcSocketOption;
+    STARTUPINFOA si{};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessA(nullptr, commandLine.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
+        fprintf(stderr, "arras4_node: While executing router: error %lu\n", GetLastError());
+        return -1;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return static_cast<pid_t>(pi.dwProcessId);
+#else
     pid_t pid = fork();
 
     if (pid > 0) return pid;
@@ -50,6 +68,7 @@ forkNodeRouter(const api::UUID& aNodeId, unsigned short aInetSocket, unsigned sh
     execvp(executable.c_str(), args.data());
     perror("arras4_node: While executing router");
     _exit(1);
+#endif
 }
 
 void

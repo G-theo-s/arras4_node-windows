@@ -95,9 +95,9 @@ private:
     api::Object mNodeInfo;
 
     // resources
-    unsigned long mNodeMemory = 0;
+    unsigned long long mNodeMemory = 0;
     unsigned mNodeCores = 0;
-    unsigned long mComputationsMemory = 0;
+    unsigned long long mComputationsMemory = 0;
     unsigned mComputationsCores= 0;
     std::vector<HardwareFeatures::ProcessorInfo> mProcessors;
     arras4::impl::PlatformInfo mPlatformInfo;

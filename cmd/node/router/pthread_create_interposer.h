@@ -19,8 +19,14 @@ namespace node {
 
 int constexpr KB_256 = 256 * 1024;
 
+#if defined(_WIN32)
+// no interposer on Windows (see pthread_create_interposer.inc): thread stacks are committed as used
+inline void set_thread_stacksize(size_t) {}
+inline size_t get_thread_stacksize() { return 0; }
+#else
 void set_thread_stacksize(size_t size);
 size_t get_thread_stacksize();
+#endif
 
 } // end namespace service
 } // end namespace arras

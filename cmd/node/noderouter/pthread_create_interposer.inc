@@ -4,7 +4,11 @@
 // This is the implementation for node/router/pthread_create_interposer.h,
 // but it must be included at the start of the main program file in order
 // to ensure the interposing works...
+//
+// Windows has nothing to interpose: its thread stacks are reserved address space, committed only as
+// they are used. The header defines the stack size functions as no-ops there.
 
+#if !defined(_WIN32)
 #include <dlfcn.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -70,4 +74,5 @@ pthread_create(pthread_t *aThread, const pthread_attr_t *aAttr, void *(*aStart_r
 }
 
 } // end extern "C"
+#endif // !_WIN32
 
