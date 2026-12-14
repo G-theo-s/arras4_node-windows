@@ -6,6 +6,9 @@
 
 #include <string>
 #include "PreemptionMonitor.h"
+#ifdef _WIN32
+#include <execute/WindowsProcess.h>
+#endif
 
 namespace {
      unsigned constexpr DEFAULT_SERVER_THREADS = 4;
@@ -37,7 +40,11 @@ public:
     unsigned consulPort = 8500;      
     std::string environment{"prod"};
     std::string dataCenter{"gld"};
+#ifdef _WIN32
+    std::string ipcDir{arras4::impl::windows_process::tempDirectory()};
+#else
     std::string ipcDir{"/tmp"};
+#endif
     std::string configServiceUrl;
 
 

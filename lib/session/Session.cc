@@ -472,6 +472,7 @@ void Session::startNewComputation(const api::UUID& compId,
     Computation::Ptr compPtr = std::make_shared<Computation>(compId,compName,*this);
     impl::SpawnArgs& spawnArgs = compConfig.spawnArgs();
     spawnArgs.observer = compPtr;
+    compPtr->setConfigFile(compConfig.execConfigFilePath());
     ok = compPtr->start(spawnArgs);
     if (!ok) {
         // computation has already logged the reason

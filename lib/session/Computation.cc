@@ -11,6 +11,7 @@
 
 #include <signal.h>
 #include <sys/time.h>
+#include <unistd.h>
 
 namespace arras4 {
     namespace node {
@@ -147,6 +148,9 @@ void Computation::onTerminate(const api::UUID& id,
                               const api::UUID& sessionId, 
                               impl::ExitStatus status)
 {
+#ifdef PLATFORM_WINDOWS
+    if (!mConfigFilePath.empty()) unlink(mConfigFilePath.c_str());
+#endif
     std::string typeStr = "fail";
     if (status.exitType == impl::ExitType::Exit) typeStr = "exit";
     else if (status.exitType == impl::ExitType::Signal) typeStr = "signal";

@@ -75,6 +75,7 @@ public:
     const api::UUID& id() const { return mId; }
     const api::UUID& sessionId() const { return mSessionId; }
     const std::string& name() const { return mName; }
+    const std::string& execConfigFilePath() const { return mExecConfigFilePath; }
 
     impl::SpawnArgs& spawnArgs() { return mSpawnArgs; }
 

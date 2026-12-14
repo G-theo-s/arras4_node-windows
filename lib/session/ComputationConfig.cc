@@ -4,10 +4,26 @@
 #include "ComputationConfig.h"
 #include "SessionError.h"
 #include <execute/RezContext.h>
+#ifdef _WIN32
+#include <execute/WindowsProcess.h>
+#endif
 
 #include <fstream>
 
 
+
+namespace {
+
+std::string tempDirectory()
+{
+#ifdef _WIN32
+    return arras4::impl::windows_process::tempDirectory();
+#else
+    return "/tmp";
+#endif
+}
+
+}
 
 namespace arras4 {
     namespace node {
@@ -19,7 +35,7 @@ ComputationConfig::ComputationConfig(const api::UUID& compId,
                                      const ComputationDefaults& defaults) :
     mId(compId), mNodeId(nodeId), mSessionId(sessionId),
     mName(name),
-    mExecConfigFilePath("/tmp/exec-" + name + "-" + compId.toString()),
+    mExecConfigFilePath(tempDirectory() + "/exec-" + name + "-" + compId.toString()),
     mDefaults(defaults)
 {
 }

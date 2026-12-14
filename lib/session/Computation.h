@@ -36,6 +36,8 @@ public:
     const std::string& name() const;
     
     bool start(const impl::SpawnArgs& spawnArgs);
+    // the config file of the process, deleted when it exits (Windows does not clean its temp folder)
+    void setConfigFile(const std::string& path) { mConfigFilePath = path; }
     void shutdown(); 
     void signal(api::ObjectConstRef signalData); 
     bool waitUntilShutdown(const std::chrono::steady_clock::time_point& endTime);
@@ -57,6 +59,7 @@ private:
     std::atomic<bool> mSentGo{false};
     std::atomic<bool> mTerminationExpected{false};
     Session& mSession;
+    std::string mConfigFilePath;
 
     std::mutex mStatsMutex;
     impl::ExecutorHeartbeat::ConstPtr mLastHeartbeat;
